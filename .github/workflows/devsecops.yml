@@ -24,9 +24,9 @@ jobs:
 
       - name: 3. IaC & Dockerfile Misconfiguration Scan (Trivy Config)
         run: |
-          docker run --rm -v "$PWD":/project ghcr.io/aquasecurity/trivy:latest config --exit-code 1 --severity CRITICAL,HIGH /project
+          docker run --rm -v "$PWD":/project ghcr.io/ghcr.io/aquasecurity/trivy:latest config --exit-code 1 --severity CRITICAL,HIGH /project
 
       - name: 4. Build Hardened Image & Scan Vulnerabilities (Trivy Image)
         run: |
           docker build -t devsecops-starter:1.0.0 .
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock ghcr.io/aquasecurity/trivy:latest image --exit-code 1 --severity CRITICAL devsecops-starter:1.0.0
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock ghcr.io/ghcr.io/aquasecurity/trivy:latest image --exit-code 1 --severity CRITICAL devsecops-starter:1.0.0
