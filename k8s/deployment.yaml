@@ -19,6 +19,8 @@ spec:
         - name: app
           image: devsecops-starter:1.0.0
           securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities: { drop: ["ALL"] }
