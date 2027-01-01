@@ -1,0 +1,36 @@
+name: DevSecOps Security Pipeline
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  security-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 1. Secret Scanning (Gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 2. Policy-as-Code Gate (Conftest Rego)
+        run: |
+          docker run --rm -v "$PWD":/project openpolicyagent/conftest test /project/k8s/deployment.yaml -p /project/policies
+
+      - name: 3. IaC & Dockerfile Misconfiguration Scan (Trivy Config)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: 'config'
+          scan-ref: '.'
+          exit-code: '1'
+          severity: 'CRITICAL,HIGH'
+
+      - name: 4. Build Hardened Image & Scan Vulnerabilities (Trivy Image)
+        run: |
+          docker build -t devsecops-starter:1.0.0 .
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasecurity/trivy:latest image --exit-code 1 --severity CRITICAL devsecops-starter:1.0.0
