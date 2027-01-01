@@ -23,12 +23,8 @@ jobs:
           docker run --rm -v "$PWD":/project openpolicyagent/conftest test /project/k8s/deployment.yaml -p /project/policies
 
       - name: 3. IaC & Dockerfile Misconfiguration Scan (Trivy Config)
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          scan-type: 'config'
-          scan-ref: '.'
-          exit-code: '1'
-          severity: 'CRITICAL,HIGH'
+        run: |
+          docker run --rm -v "$PWD":/project aquasecurity/trivy:latest config --exit-code 1 --severity CRITICAL,HIGH /project
 
       - name: 4. Build Hardened Image & Scan Vulnerabilities (Trivy Image)
         run: |
